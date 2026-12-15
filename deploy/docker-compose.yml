@@ -1,0 +1,16 @@
+services:
+  privacy-checker:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: personal-data-exposure-checker
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:////app/data/privacy_audits.db
+    volumes:
+      - audit_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  audit_data:

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Data Exposure Checker | Privacy Audit Console</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">SEC</div>
+        <div>
+          <h1>Personal Data Exposure Checker</h1>
+          <p class="subtitle">Local-first PII, Credential &amp; Path Audit Engine — Zero External Scraping</p>
+        </div>
+      </div>
+      <div class="status-pill" id="api-status-pill">
+        <span class="dot"></span>
+        <span id="api-status-text">Checking API...</span>
+      </div>
+    </header>
+
+    <main class="grid-layout">
+      <!-- Left Column: Input Scanner -->
+      <section class="card scanner-card" aria-labelledby="scanner-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="scanner-heading">1. Input Privacy Scanner</h2>
+            <p class="muted">Paste a resume, bio, markdown snippet, or structured profile JSON.</p>
+          </div>
+          <div class="mode-tabs" role="tablist" aria-label="Input Mode">
+            <button type="button" class="tab-btn active" id="tab-text" role="tab" aria-selected="true">Text / Bio / Markdown</button>
+            <button type="button" class="tab-btn" id="tab-profile" role="tab" aria-selected="false">Profile JSON</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toolbar-group">
+            <label for="scan-label" class="sr-only">Scan Label</label>
+            <input type="text" id="scan-label" class="input-sm" value="Public Bio Draft" maxlength="120" placeholder="Audit label (e.g., GitHub Bio)" />
+            <select id="source-type-select" class="input-sm" aria-label="Text source type">
+              <option value="bio">Bio</option>
+              <option value="resume">Resume</option>
+              <option value="markdown">Markdown</option>
+              <option value="text">Plain Text</option>
+            </select>
+          </div>
+          <div class="toolbar-group" id="sample-buttons">
+            <span class="muted tiny">Samples:</span>
+            <button type="button" class="btn btn-ghost" data-sample="leaky-resume-bio">Leaky Bio</button>
+            <button type="button" class="btn btn-ghost" data-sample="leaky-profile-json">Leaky JSON</button>
+            <button type="button" class="btn btn-ghost" data-sample="clean-public-bio">Clean Bio</button>
+          </div>
+        </div>
+
+        <label for="audit-input" class="sr-only">Content to scan</label>
+        <textarea
+          id="audit-input"
+          class="code-input"
+          rows="13"
+          spellcheck="false"
+          placeholder="Paste bio, resume text, markdown, or profile JSON here..."
+        ></textarea>
+
+        <div class="scanner-footer">
+          <label class="checkbox-inline">
+            <input type="checkbox" id="save-history-checkbox" checked />
+            <span>Save sanitized summary to history (raw secrets are never stored)</span>
+          </label>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="clear-btn">Clear</button>
+            <button type="button" class="btn btn-primary" id="run-scan-btn">Run Privacy Audit</button>
+          </div>
+        </div>
+
+        <div id="error-banner" class="alert alert-error hidden" role="alert"></div>
+      </section>
+
+      <!-- Right Column: Score, Redacted Output & Remediation -->
+      <section class="card results-card" aria-labelledby="results-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="results-heading">2. Exposure Score &amp; Redacted Preview</h2>
+            <p class="muted" id="result-meta">Run a scan or select a history item to inspect findings.</p>
+          </div>
+          <span class="tier-badge tier-clean" id="severity-badge">CLEAN</span>
+        </div>
+
+        <div class="score-panel">
+          <div class="score-value-wrap">
+            <span class="score-number" id="exposure-score">0</span>
+            <span class="score-max">/ 100</span>
+          </div>
+          <div class="score-bar-container">
+            <div class="score-bar-track">
+              <div class="score-bar-fill" id="score-bar-fill" style="width: 0%;"></div>
+            </div>
+            <div class="breakdown-pills" id="category-breakdown">
+              <span class="pill muted">No exposures detected</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-header">
+            <h3>Highlighted Redacted Output</h3>
+            <button type="button" class="btn btn-ghost btn-xs" id="copy-redacted-btn" disabled>Copy Redacted</button>
+          </div>
+          <pre class="redacted-output" id="redacted-output">No scan output yet. Load a sample or paste text on the left and click "Run Privacy Audit".</pre>
+        </div>
+
+        <div class="sub-section">
+          <div class="sub-header">
+            <h3>Sanitized Findings (<span id="findings-count">0</span>)</h3>
+            <span class="privacy-note">Irreversible masks only</span>
+          </div>
+          <div class="table-wrap">
+            <table class="findings-table">
+              <thead>
+                <tr>
+                  <th>Severity</th>
+                  <th>Category</th>
+                  <th>Field</th>
+                  <th>Masked Preview</th>
+                  <th>Remediation</th>
+                </tr>
+              </thead>
+              <tbody id="findings-tbody">
+                <tr>
+                  <td colspan="5" class="empty-cell">No findings to display.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Left: Remediation Checklist -->
+      <section class="card checklist-card" aria-labelledby="checklist-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="checklist-heading">3. Tailored Remediation Checklist</h2>
+            <p class="muted">Prioritized hardening actions derived from detected exposure categories.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" id="refresh-checklist-btn">Load Baseline</button>
+        </div>
+        <ul class="checklist-list" id="checklist-list">
+          <li class="empty-cell">Loading baseline checklist...</li>
+        </ul>
+      </section>
+
+      <!-- Bottom Right: Sanitized Audit History -->
+      <section class="card history-card" aria-labelledby="history-heading">
+        <div class="card-header">
+          <div>
+            <h2 id="history-heading">4. Sanitized Audit History</h2>
+            <p class="muted">SQLite stores SHA-256 digests &amp; masked findings only — never raw secrets.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-xs" id="refresh-history-btn">Refresh</button>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="empty-cell">No stored audits yet.</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

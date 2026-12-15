@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: personal-data-exposure-checker
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        value: sqlite:///./data/privacy_audits.db

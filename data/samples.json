@@ -1,0 +1,44 @@
+{
+  "samples": [
+    {
+      "id": "leaky-resume-bio",
+      "title": "Leaky Developer Resume & Bio (Synthetic)",
+      "mode": "text",
+      "source_type": "resume",
+      "description": "Contains synthetic API keys, password snippet, email, phone, PAN/SSN-like IDs, IPv4, and local paths.",
+      "content": "# Alex Mercer - Cloud Security Engineer\n\nBio: Building open-source tooling from C:\\Users\\amercer\\Projects\\sec-toolkit and /home/amercer/workspace/notes.\nContact: alex.mercer.demo@example.org | Mobile: +1-415-555-0194\nTax Ref (synthetic): ABCDE1234F | Demo SSN: 123-45-6789 | Demo UID: 2345 6789 0123\nStaging Bastion: 192.168.14.22\n\nQuick Debug Snippet (accidental paste):\nOPENAI_API_KEY=sk-proj-SYNTHETIC998877665544332211\nGITHUB_TOKEN=ghp_SyntheticTokenValue1234567890abcdef\nFIREBASE_KEY=AIzaSyDummyExampleKey000000000000000000\npassword=\"DemoPass!2026\"\n"
+    },
+    {
+      "id": "leaky-profile-json",
+      "title": "Leaky Profile JSON Export (Synthetic)",
+      "mode": "profile",
+      "source_type": "profile",
+      "description": "Structured JSON profile with nested PII, local workspace path, and sensitive credential keys.",
+      "profile": {
+        "username": "amercer-sec",
+        "display_name": "Alex Mercer",
+        "headline": "Application Security Engineer",
+        "contact": {
+          "email": "alex.mercer.demo@example.org",
+          "phone": "+91-98765-43210"
+        },
+        "workspace": {
+          "local_repo": "C:\\Users\\amercer\\dev\\audit-demo",
+          "staging_ip": "10.24.8.15"
+        },
+        "env_backup": {
+          "github_token": "ghp_SyntheticProfileToken9876543210abcd",
+          "password": "TempDemoPassword#42"
+        }
+      }
+    },
+    {
+      "id": "clean-public-bio",
+      "title": "Clean Public Portfolio Bio",
+      "mode": "text",
+      "source_type": "bio",
+      "description": "Privacy-hardened public bio with zero PII, secrets, or local paths (scores 0 risk).",
+      "content": "Alex Mercer is an Application Security Engineer focused on threat modeling, static analysis, and zero-trust developer workflows. Connect via the public contact form on example.org or review open-source advisories under handle @amercer-sec."
+    }
+  ]
+}
